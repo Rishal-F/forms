@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Contact Manager</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-image: url("https://i.pinimg.com/1200x/85/88/ca/8588caeb9b2f4da9669fefbe30ceed2a.jpg");
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+
+        .container {
+            background: rgba(15, 4, 66, 0.295);
+            padding: 20px;
+            width: 400px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.15);
+            color: rgb(255, 255, 255);
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+
+        button {
+            padding: 8px 12px;
+            margin-top: 8px;
+            cursor: pointer;
+        }
+
+        .contact {
+            border: 1px solid #ddd;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            background: rgba(15, 4, 66, 0.295);
+        }
+
+        .actions button {
+            margin-right: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h2>Contact Form</h2>
+
+        <input type="text" id="name" placeholder="Name">
+        <input type="email" id="email" placeholder="Email">
+        <input type="number" id="phone" placeholder="Phone Number">
+
+        <button onclick="addOrUpdate()">Add Contact</button>
+
+        <h3>Contacts</h3>
+        <div id="list"></div>
+
+    </div>
+
+    <script>
+        let contacts = JSON.parse(localStorage.getItem("contacts")) || [];
+        let editIndex = -1;
+
+        function save() {
+            localStorage.setItem("contacts", JSON.stringify(contacts));
+        }
+
+        function clearForm() {
+            document.getElementById("name").value = "";
+            document.getElementById("email").value = "";
+            document.getElementById("phone").value = "";
+            editIndex = -1;
+            document.querySelector("button").textContent = "Add Contact";
+        }
+
+        function addOrUpdate() {
+            let n = document.getElementById("name").value.trim();
+            let e = document.getElementById("email").value.trim();
+            let p = document.getElementById("phone").value.trim();
+
+            if (!n || !e || !p) {
+                alert("All fields required");
+                return;
+            }
+
+            let contact = { name: n, email: e, phone: p };
+
+            if (editIndex === -1) {
+                contacts.push(contact);
+            } else {
+                contacts[editIndex] = contact;
+            }
+
+            save();
+            display();
+            clearForm();
+        }
+
+        function deleteContact(i) {
+            contacts.splice(i, 1);
+            save();
+            display();
+        }
+
+        function editContact(i) {
+            document.getElementById("name").value = contacts[i].name;
+            document.getElementById("email").value = contacts[i].email;
+            document.getElementById("phone").value = contacts[i].phone;
+            editIndex = i;
+            document.querySelector("button").textContent = "Update Contact";
+        }
+
+        function display() {
+            let list = document.getElementById("list");
+            list.innerHTML = "";
+
+            contacts.forEach((c, i) => {
+                list.innerHTML += `
+        <div class="contact">
+            <b>${c.name}</b><br>
+            ${c.email}<br>
+            ${c.phone}<br>
+            <div class="actions">
+                <button onclick="editContact(${i})">Edit</button>
+                <button onclick="deleteContact(${i})">Delete</button>
+            </div>
+        </div>`;
+            });
+        }
+
+        display();
+    </script>
+
+</body>
+
+</html>
